@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jaloladdinbaxtiyorov3-png.github.io/Avesh-Food/sitemap.xml
+Sitemap: https://avesh-food.github.io/avesh-food/sitemap.xml
