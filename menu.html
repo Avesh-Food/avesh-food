@@ -1,0 +1,151 @@
+2<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Avesh Food menyusidan taom tanlang va buyurtmangizni yuboring."
+    />
+    <meta name="theme-color" content="#fffaf4" />
+    <title>Menyu va buyurtma — Avesh Food</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="supabase-config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js?v=3" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="navigation container" aria-label="Asosiy navigatsiya">
+        <a class="brand" href="index.html" aria-label="Avesh Food bosh sahifasi">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 28.5 18.9 8l3.3 6.4 3.2-5.8L35 28.5H8Z" fill="currentColor" />
+              <path d="M12 31.5h20" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <circle cx="27.8" cy="21.4" r="2" fill="#FFF9F2" />
+            </svg>
+          </span>
+          <span class="brand-name">avesh<span>food</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <span class="sr-only">Navigatsiyani ochish</span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-links" id="nav-links">
+          <a href="index.html">Bosh sahifa</a>
+          <a href="#menyu">Menyu</a>
+          <a href="#buyurtma">Buyurtma berish</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=41.3651378,60.6049612" target="_blank" rel="noopener noreferrer">Lokatsiya</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="order-section" id="buyurtma">
+        <div class="container order-layout">
+          <div class="order-intro">
+            <span class="section-kicker">Avesh Food menyusi</span>
+            <h1>Taomingizni tanlang, <span>buyurtma bering.</span></h1>
+            <p>Buyurtmangizni yuboring — xodimlarimiz siz bilan bog‘lanib, yetkazib berishni kelishadi.</p>
+            <a class="text-link" href="#menyu">Menyuni ko‘rish <span aria-hidden="true">↓</span></a>
+          </div>
+
+          <form class="order-form" id="order-form" method="post">
+            <h2>Buyurtma ma’lumotlari</h2>
+            <label>
+              Ismingiz
+              <input name="customer_name" type="text" autocomplete="name" minlength="2" maxlength="100" required />
+            </label>
+            <label>
+              Telefon raqamingiz
+              <input name="customer_phone" type="tel" autocomplete="tel" minlength="7" maxlength="32" placeholder="+998 90 123 45 67" required />
+            </label>
+            <label class="form-wide">
+              Yetkazib berish manzili
+              <textarea name="delivery_address" rows="2" minlength="5" maxlength="300" autocomplete="street-address" required></textarea>
+            </label>
+            <div class="location-picker form-wide">
+              <div class="location-copy">
+                <strong>Joylashuv</strong>
+                <p>Tugmani bosganda hozirgi GPS nuqtasi buyurtmaga qo‘shiladi. Doimiy kuzatuv yo‘q.</p>
+              </div>
+              <button class="location-button" id="location-button" type="button">Joylashuvimni yuborish</button>
+              <p class="location-status" id="location-status" role="status" aria-live="polite"></p>
+              <input id="customer-latitude" name="customer_latitude" type="hidden" />
+              <input id="customer-longitude" name="customer_longitude" type="hidden" />
+            </div>
+            <label>
+              Taom
+              <select name="menu_item_id" id="order-item-select" required>
+                <option value="">Menyudan tanlang</option>
+              </select>
+            </label>
+            <label>
+              Soni
+              <input name="quantity" type="number" min="1" max="20" value="1" required />
+            </label>
+            <fieldset class="payment-methods form-wide">
+              <legend>To‘lov usuli</legend>
+              <label class="payment-option">
+                <input name="payment_method" type="radio" value="cash" checked required />
+                <span><strong>Naqd pul</strong><small>Yetkazib berilganda to‘laysiz</small></span>
+              </label>
+              <label class="payment-option">
+                <input name="payment_method" type="radio" value="card_test" required />
+                <span><strong>Onlayn karta (sinov)</strong><small>Hozircha faqat sinov; pul yechilmaydi</small></span>
+              </label>
+            </fieldset>
+            <p class="order-total form-wide">Jami: <strong id="order-total">—</strong></p>
+            <p class="form-status form-wide" id="order-form-status" role="status" aria-live="polite"></p>
+            <button class="button button-primary form-wide" id="order-submit" type="submit" disabled>
+              Buyurtmani yuborish <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="order-note form-wide">Karta sinov rejimida: bank kartasi ma’lumoti so‘ralmaydi va haqiqiy pul yechilmaydi. Real onlayn to‘lov keyin ulanadi.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="menu-section" id="menyu">
+        <div class="container">
+          <div class="section-heading">
+            <span class="section-kicker">Yangi va mehr bilan tayyorlangan</span>
+            <h2>Bizning <span>menyu.</span></h2>
+            <p>Taomni tanlang, yuqoridagi formadan buyurtma yuboring.</p>
+          </div>
+          <p class="menu-status" id="menu-status" role="status" aria-live="polite">
+            Menyu yuklanmoqda…
+          </p>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand footer-brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 28.5 18.9 8l3.3 6.4 3.2-5.8L35 28.5H8Z" fill="currentColor" />
+              <path d="M12 31.5h20" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <circle cx="27.8" cy="21.4" r="2" fill="#FFF9F2" />
+            </svg>
+          </span>
+          <span class="brand-name">avesh<span>food</span></span>
+        </a>
+        <p>Yaxshi ta’m, yaxshi kayfiyat.</p>
+        <a class="staff-portal-link" href="https://www.google.com/maps/search/?api=1&amp;query=41.3651378,60.6049612" target="_blank" rel="noopener noreferrer">Lokatsiya <span aria-hidden="true">↗</span></a>
+        <a class="staff-portal-link" href="staff.html">Xodimlar paneli <span aria-hidden="true">↗</span></a>
+        <span class="copyright">© 2026 Avesh Food</span>
+      </div>
+    </footer>
+
+  </body>
+</html>

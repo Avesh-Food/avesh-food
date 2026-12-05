@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Avesh Food — mazali taomlar va qulay yetkazib berish xizmati."
+    />
+    <meta name="theme-color" content="#fffaf4" />
+    <title>Avesh Food — mazali lahzalar, tez yetkazib berish</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="navigation container" aria-label="Asosiy navigatsiya">
+        <a class="brand" href="#bosh-sahifa" aria-label="Avesh Food bosh sahifasi">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 28.5 18.9 8l3.3 6.4 3.2-5.8L35 28.5H8Z" fill="currentColor" />
+              <path d="M12 31.5h20" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <circle cx="27.8" cy="21.4" r="2" fill="#FFF9F2" />
+            </svg>
+          </span>
+          <span class="brand-name">avesh<span>food</span></span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <span class="sr-only">Navigatsiyani ochish</span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="nav-links" id="nav-links">
+          <a href="#afzalliklar">Afzalliklar</a>
+          <a href="menu.html">Menyu</a>
+          <a href="#qanday-ishlaydi">Qanday ishlaydi?</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=41.3651378,60.6049612" target="_blank" rel="noopener noreferrer">Lokatsiya</a>
+          <a class="nav-cta" href="menu.html#buyurtma">Buyurtma berish <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero container" id="bosh-sahifa">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Yaxshi ta’m, yaxshi kayfiyat</div>
+          <h1>Mazali lahzalar <span>eshigingizgacha.</span></h1>
+          <p class="hero-description">
+            Sevimli taomingizni tanlang, qolganini bizga qo‘yib bering. Avesh Food bilan
+            mazali taomlar endi yanada yaqin.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="menu.html">
+              Menyuni ko‘rish
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="text-link" href="#afzalliklar">Batafsil ma’lumot <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-proof">
+            <div class="proof-avatars" aria-hidden="true">
+              <span>☺</span><span>☺</span><span>☺</span>
+            </div>
+            <p><strong>Yaxshi ta’m.</strong><br />Samimiy xizmat.</p>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="visual-shape"></div>
+          <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1100&q=85"
+            alt="Yangi sabzavot va ko‘katlardan tayyorlangan mazali taom"
+          />
+          <div class="floating-note note-fresh">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <span><strong>Har kuni yangi</strong><small>Mehr bilan tayyorlanadi</small></span>
+          </div>
+          <div class="floating-note note-delivery">
+            <span class="delivery-icon" aria-hidden="true">⌁</span>
+            <span><strong>Tez va qulay</strong><small>Manzilingizgacha</small></span>
+          </div>
+          <span class="decor decor-one" aria-hidden="true">✳</span>
+          <span class="decor decor-two" aria-hidden="true">✦</span>
+        </div>
+      </section>
+
+      <section class="benefits" id="afzalliklar">
+        <div class="container">
+          <div class="section-heading">
+            <span class="section-kicker">Nega Avesh Food?</span>
+            <h2>Yaxshi ta’mning siri — <span>e’tiborda.</span></h2>
+            <p>Har bir buyurtmada siz uchun muhim bo‘lgan qulaylik va sifatni o‘ylaymiz.</p>
+          </div>
+          <div class="benefit-grid">
+            <article class="benefit-card">
+              <span class="benefit-icon icon-orange" aria-hidden="true">✳</span>
+              <h3>Yangi mahsulotlar</h3>
+              <p>Taomlarimizni sifatli va yangi mahsulotlardan tayyorlaymiz.</p>
+            </article>
+            <article class="benefit-card">
+              <span class="benefit-icon icon-green" aria-hidden="true">⌁</span>
+              <h3>Qulay yetkazib berish</h3>
+              <p>Buyurtmangizni manzilingizga ehtiyotkorlik bilan olib boramiz.</p>
+            </article>
+            <article class="benefit-card">
+              <span class="benefit-icon icon-yellow" aria-hidden="true">♡</span>
+              <h3>Mehr bilan tayyorlanadi</h3>
+              <p>Har bir taomga alohida e’tibor va mehr bilan yondashamiz.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-it-works container" id="qanday-ishlaydi">
+        <div class="how-copy">
+          <span class="section-kicker">Hammasi oson</span>
+          <h2>Yaxshi taomga <span>uch qadam.</span></h2>
+          <p>Biz bilan mazali taom buyurtma qilish oddiy va qulay.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-number">01</span>
+            <div><h3>Tanlang</h3><p>O‘zingizga yoqqan taomni tanlang.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <div><h3>Buyurtma bering</h3><p>Buyurtmangizni bizga yuboring.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <div><h3>Rohatlaning</h3><p>Taomingizdan mazza qilib bahramand bo‘ling.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-section" id="aloqa">
+        <div class="contact-card container">
+          <div>
+            <span class="section-kicker">Avesh Food</span>
+            <h2>Mazali kuningiz <span>shu yerdan boshlanadi.</span></h2>
+            <p>Yangi taomlarimizni menyudan ko‘ring va o‘zingizga yoqqanini tanlang.</p>
+          </div>
+          <div class="contact-actions">
+            <a class="button button-light" href="menu.html#buyurtma">
+              Buyurtma berish <span class="button-arrow" aria-hidden="true">↑</span>
+            </a>
+            <a class="location-link" href="https://www.google.com/maps/search/?api=1&amp;query=41.3651378,60.6049612" target="_blank" rel="noopener noreferrer">
+              Google Maps’da ochish <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand footer-brand" href="#bosh-sahifa">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M8 28.5 18.9 8l3.3 6.4 3.2-5.8L35 28.5H8Z" fill="currentColor" />
+              <path d="M12 31.5h20" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <circle cx="27.8" cy="21.4" r="2" fill="#FFF9F2" />
+            </svg>
+          </span>
+          <span class="brand-name">avesh<span>food</span></span>
+        </a>
+        <p>Yaxshi ta’m, yaxshi kayfiyat.</p>
+        <a class="staff-portal-link" href="https://www.google.com/maps/search/?api=1&amp;query=41.3651378,60.6049612" target="_blank" rel="noopener noreferrer">Lokatsiya <span aria-hidden="true">↗</span></a>
+        <a class="staff-portal-link" href="staff.html">Xodimlar paneli <span aria-hidden="true">↗</span></a>
+        <span class="copyright">© 2026 Avesh Food</span>
+      </div>
+    </footer>
+
+  </body>
+</html>
