@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <meta
+      name="description"
+      content="Avesh Food xodimlari uchun buyurtmalar va menyuni boshqarish paneli."
+    />
+    <title>Xodimlar paneli — Avesh Food</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="staff.css?v=3" />
+    <script defer src="supabase-config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="staff.js?v=9"></script>
+  </head>
+  <body>
+    <header class="staff-header">
+      <a class="staff-brand" href="staff.html" aria-label="Avesh Food xodimlar paneli">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Avesh<span class="brand-accent">Food</span><small>Xodimlar paneli</small></span>
+      </a>
+      <nav class="staff-navigation" aria-label="Sayt navigatsiyasi">
+        <a href="index.html">Bosh sahifa</a>
+        <a href="menu.html">Menyu</a>
+        <a href="staff.html" aria-current="page">Xodimlar paneli</a>
+      </nav>
+    </header>
+
+    <main class="staff-main">
+      <section class="login-panel panel" id="login-panel">
+        <div id="login-view">
+          <span class="eyebrow">Xodimlar uchun</span>
+          <h1>Panelga kirish</h1>
+          <p class="panel-intro">Buyurtmalarni ko‘rish uchun xodim hisobingiz bilan kiring.</p>
+          <form id="login-form">
+            <label for="staff-email">Elektron pochta</label>
+            <input id="staff-email" name="email" type="email" autocomplete="username" required />
+            <label for="staff-password">Parol</label>
+            <input id="staff-password" name="password" type="password" autocomplete="current-password" required />
+            <p class="notice" id="login-notice" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="login-button" type="submit">Kirish</button>
+          </form>
+          <button class="link-button" id="forgot-password-button" type="button">Parolni unutdingizmi?</button>
+          <p class="setup-note">Kirish uchun Supabase’da yaratilgan va xodim sifatida biriktirilgan hisob kerak.</p>
+        </div>
+
+        <div id="forgot-password-view" hidden>
+          <span class="eyebrow">Parolni tiklash</span>
+          <h1>Pochtani kiriting</h1>
+          <p class="panel-intro">Supabase hisobi ulangan elektron pochtaga tiklash havolasini yuboramiz.</p>
+          <form id="forgot-password-form">
+            <label for="reset-email">Elektron pochta</label>
+            <input id="reset-email" name="email" type="email" autocomplete="email" required />
+            <p class="notice" id="forgot-password-notice" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="forgot-password-submit" type="submit">Tiklash havolasini yuborish</button>
+          </form>
+          <button class="link-button" id="back-to-login-button" type="button">Kirishga qaytish</button>
+        </div>
+
+        <div id="recovery-view" hidden>
+          <span class="eyebrow">Yangi parol</span>
+          <h1>Parolni yangilang</h1>
+          <p class="panel-intro">Yangi parol kamida 6 ta belgidan iborat bo‘lsin.</p>
+          <form id="recovery-form">
+            <label for="new-password">Yangi parol</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+            <label for="confirm-password">Yangi parolni takrorlang</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="6" required />
+            <p class="notice" id="recovery-notice" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="recovery-submit" type="submit">Parolni saqlash</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <span class="eyebrow">Avesh Food</span>
+            <h1>Buyurtmalar</h1>
+            <p class="panel-intro">Yangi buyurtmalarni ko‘ring va ularning holatini yangilang.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button class="secondary-button" id="refresh-orders" type="button">Yangilash</button>
+            <button class="secondary-button signout-button" id="signout-button" type="button">Chiqish</button>
+          </div>
+        </div>
+
+        <nav class="dashboard-navigation" aria-label="Panel bo‘limlari">
+          <a href="#menu-management">Menyu boshqaruvi</a>
+          <a href="#orders-section">Buyurtmalar</a>
+        </nav>
+
+        <section class="menu-manager panel" id="menu-management" aria-labelledby="menu-manager-heading">
+          <div class="menu-manager-heading">
+            <div>
+              <span class="eyebrow">Mijozlar menyusi</span>
+              <h2 id="menu-manager-heading">Yangi taomlar qo‘shish</h2>
+              <p class="panel-intro">Rasm yuklang — taomlar mijozlar menyusida ko‘rinadi.</p>
+            </div>
+          </div>
+          <form id="menu-items-form">
+            <div class="dish-form-grid">
+              <fieldset class="dish-fields">
+                <legend>Taom qo‘shish</legend>
+                <label for="dish-name">Nomi</label>
+                <input id="dish-name" name="dish-name" type="text" minlength="2" maxlength="100" required />
+                <label for="dish-price">Narxi (so‘m)</label>
+                <input id="dish-price" name="dish-price" type="number" min="0.01" max="9999999999.99" step="0.01" required />
+                <label for="dish-description">Qisqa tavsif (ixtiyoriy)</label>
+                <textarea id="dish-description" name="dish-description" rows="2" maxlength="500"></textarea>
+                <label for="dish-photo">Taom rasmi (JPEG, PNG yoki WebP; 5 MB gacha)</label>
+                <input id="dish-photo" name="dish-photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+              </fieldset>
+            </div>
+            <p class="notice menu-form-notice" id="menu-form-notice" role="status" aria-live="polite"></p>
+            <button class="primary-button" id="menu-submit" type="submit">Taom qo‘shish</button>
+          </form>
+
+          <div class="managed-menu-section">
+            <div class="managed-menu-heading">
+              <div>
+                <h3>Mijozlarga ko‘rinayotgan taomlar</h3>
+                <p class="setup-note">Taomni o‘chirsangiz, unga bog‘liq eski buyurtmalar ham o‘chadi.</p>
+              </div>
+              <button class="secondary-button" id="refresh-menu-items" type="button">Yangilash</button>
+            </div>
+            <p class="notice" id="menu-list-notice" role="status" aria-live="polite"></p>
+            <div class="managed-menu-list" id="managed-menu-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <div class="order-toolbar" id="orders-section">
+          <label class="search-field">
+            <span class="sr-only">Buyurtmalarni qidirish</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="order-search" type="search" placeholder="Ism yoki telefon bo‘yicha qidirish" />
+          </label>
+          <label class="filter-field">
+            <span class="sr-only">Holat bo‘yicha saralash</span>
+            <select id="status-filter">
+              <option value="all">Barcha holatlar</option>
+              <option value="new">Yangi</option>
+              <option value="accepted">Qabul qilindi</option>
+              <option value="preparing">Tayyorlanmoqda</option>
+              <option value="delivered">Yetkazildi</option>
+              <option value="cancelled">Bekor qilindi</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="notice dashboard-notice" id="dashboard-notice" role="status" aria-live="polite"></p>
+        <div class="orders-list" id="orders-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer class="staff-footer">© 2026 Avesh Food <span>·</span> Xodimlar paneli</footer>
+  </body>
+</html>
