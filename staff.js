@@ -171,13 +171,19 @@ function createOrderCard(order, index) {
   }
 
   statusLabel.append(select);
-  const deleteButton = document.createElement("button");
-  deleteButton.className = "delete-order-button";
-  deleteButton.type = "button";
-  deleteButton.textContent = "O‘chirish";
-  deleteButton.setAttribute("aria-label", `${order.customer_name} buyurtmasini o‘chirish`);
-  deleteButton.dataset.deleteOrderId = order.id;
-  bottom.append(statusLabel, deleteButton);
+  bottom.append(statusLabel);
+  if (order.status !== "cancelled") {
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove-order-button";
+    removeButton.type = "button";
+    removeButton.textContent = "Olib tashlash";
+    removeButton.setAttribute(
+      "aria-label",
+      `${order.customer_name} buyurtmasini faol ro‘yxatdan olib tashlash`,
+    );
+    removeButton.dataset.removeOrderId = order.id;
+    bottom.append(removeButton);
+  }
   card.append(top, meta, address);
   if (hasLocation) {
     card.append(navigation);
@@ -194,7 +200,11 @@ function renderOrders() {
       !query ||
       order.customer_name.toLocaleLowerCase().includes(query) ||
       order.customer_phone.toLocaleLowerCase().includes(query);
-    const matchesStatus = selectedStatus === "all" || order.status === selectedStatus;
+    const matchesStatus =
+      selectedStatus === "all" ||
+      (selectedStatus === "active"
+        ? order.status !== "cancelled"
+        : order.status === selectedStatus);
     return matchesQuery && matchesStatus;
   });
 
@@ -891,18 +901,18 @@ ordersList.addEventListener("change", async (event) => {
 });
 
 ordersList.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-delete-order-id]");
+  const button = event.target.closest("button[data-remove-order-id]");
   if (!button) {
     return;
   }
 
-  const order = orders.find((item) => item.id === button.dataset.deleteOrderId);
+  const order = orders.find((item) => item.id === button.dataset.removeOrderId);
   if (!order) {
     return;
   }
 
   const confirmed = window.confirm(
-    `${order.customer_name} buyurtmasi butunlay o‘chirilsinmi? Bu amalni qaytarib bo‘lmaydi.`,
+    `${order.customer_name} buyurtmasi faol ro‘yxatdan olib tashlansinmi? Buyurtma bekor qilinadi, lekin bazada saqlanadi.`,
   );
   if (!confirmed) {
     return;
@@ -912,7 +922,7 @@ ordersList.addEventListener("click", async (event) => {
   try {
     const { data, error } = await supabaseClient
       .from("orders")
-      .delete()
+      .update({ status: "cancelled" })
       .eq("id", order.id)
       .select("id");
 
@@ -920,16 +930,19 @@ ordersList.addEventListener("click", async (event) => {
       throw error;
     }
     if (!Array.isArray(data) || !data.some((item) => item.id === order.id)) {
-      throw new Error("Buyurtma o‘chirilmadi. Supabase sozlamalarini tekshiring.");
+      throw new Error("Buyurtma holati o‘zgarmadi. Supabase sozlamalarini tekshiring.");
     }
 
-    orders = orders.filter((item) => item.id !== order.id);
-    knownOrderIds.delete(order.id);
+    order.status = "cancelled";
     renderOrders();
-    showNotice(dashboardNotice, "Buyurtma o‘chirildi.", false);
+    showNotice(
+      dashboardNotice,
+      "Buyurtma bekor qilindi va faol ro‘yxatdan olib tashlandi. Bazada saqlandi.",
+      false,
+    );
   } catch (error) {
     button.disabled = false;
-    showNotice(dashboardNotice, `Buyurtmani o‘chirib bo‘lmadi: ${error.message}`, true);
+    showNotice(dashboardNotice, `Buyurtmani olib tashlab bo‘lmadi: ${error.message}`, true);
   }
 });
 
