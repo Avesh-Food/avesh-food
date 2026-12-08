@@ -77,7 +77,7 @@ So‘rov muvaffaqiyatli bajarilgach, xodimlar panelini yangilang va qayta urinib
    values ('XODIM-UUID');
    ```
 
-3. Saytda `staff.html` sahifasini oching. Xodimlar paneli buyurtmalarni ko‘rish va ularning holatini yangilash uchun mo‘ljallangan; ruxsatlar Supabase Row Level Security qoidalari bilan tekshiriladi.
+3. Saytda `staff.html` sahifasini oching. Xodimlar paneli ochiq va ko‘rinib turganida yangi buyurtmalar har soniyada tekshiriladi; buyurtma kelganda ro‘yxat yangilanadi. Brauzer bildirishnomasini olish uchun panelda **Bildirishnomani yoqish** tugmasini bosing. Ruxsat berilmasa ham yangi buyurtma panel ichida ko‘rinadi. Ruxsatlar Supabase Row Level Security qoidalari bilan tekshiriladi.
 
 ## Xodim parolini tiklash
 

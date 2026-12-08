@@ -8,6 +8,7 @@ const ordersList = document.querySelector("#orders-list");
 const searchInput = document.querySelector("#order-search");
 const statusFilter = document.querySelector("#status-filter");
 const refreshButton = document.querySelector("#refresh-orders");
+const notificationButton = document.querySelector("#enable-notifications");
 const signoutButton = document.querySelector("#signout-button");
 const menuItemsForm = document.querySelector("#menu-items-form");
 const menuSubmitButton = document.querySelector("#menu-submit");
@@ -51,6 +52,11 @@ const orderStatuses = [
 let orders = [];
 let menuItems = [];
 let recoveryMode = false;
+let knownOrderIds = new Set();
+let orderFeedInitialized = false;
+let orderPollInterval = null;
+let orderPollInProgress = false;
+let orderPollingError = false;
 
 function showNotice(element, message, isError) {
   element.textContent = message;
@@ -200,9 +206,11 @@ function renderOrders() {
   ordersList.replaceChildren(...filteredOrders.map(createOrderCard));
 }
 
-async function loadOrders() {
-  refreshButton.disabled = true;
-  showNotice(dashboardNotice, "Buyurtmalar yuklanmoqda…", false);
+async function loadOrders({ silent = false } = {}) {
+  if (!silent) {
+    refreshButton.disabled = true;
+    showNotice(dashboardNotice, "Buyurtmalar yuklanmoqda…", false);
+  }
 
   try {
     const { data, error } = await supabaseClient
@@ -229,16 +237,107 @@ async function loadOrders() {
 
     orders = data;
     renderOrders();
-    showNotice(
-      dashboardNotice,
-      orders.length > 0 ? `${orders.length} ta oxirgi buyurtma ko‘rsatilyapti.` : "",
-      false,
-    );
+    if (!silent) {
+      showNotice(
+        dashboardNotice,
+        orders.length > 0 ? `${orders.length} ta oxirgi buyurtma ko‘rsatilyapti.` : "",
+        false,
+      );
+    }
+    return true;
   } catch (error) {
-    showNotice(dashboardNotice, `Buyurtmalarni yuklab bo‘lmadi: ${error.message}`, true);
+    if (!silent || !orderPollingError) {
+      showNotice(dashboardNotice, `Buyurtmalarni yuklab bo‘lmadi: ${error.message}`, true);
+    }
+    orderPollingError = true;
+    return false;
   } finally {
-    refreshButton.disabled = false;
+    if (!silent) {
+      refreshButton.disabled = false;
+    }
   }
+}
+
+function announceNewOrder(order) {
+  const message = `Yangi buyurtma: ${order.item_name} x ${order.quantity}`;
+  showNotice(dashboardNotice, message, false);
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Avesh Food - yangi buyurtma", { body: message });
+  }
+}
+
+async function checkForNewOrders() {
+  if (
+    !supabaseClient ||
+    dashboard.hidden ||
+    document.visibilityState !== "visible" ||
+    orderPollInProgress
+  ) {
+    return;
+  }
+
+  orderPollInProgress = true;
+  try {
+    if (!orderFeedInitialized) {
+      const loaded = await loadOrders({ silent: true });
+      if (loaded) {
+        knownOrderIds = new Set(orders.map((order) => order.id));
+        orderFeedInitialized = true;
+      }
+      return;
+    }
+
+    const { data: latestOrder, error } = await supabaseClient
+      .from("orders")
+      .select("id")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    if (orderPollingError) {
+      orderPollingError = false;
+      showNotice(dashboardNotice, "Buyurtmalar bilan aloqa tiklandi.", false);
+    }
+
+    if (latestOrder && !knownOrderIds.has(latestOrder.id)) {
+      const loaded = await loadOrders({ silent: true });
+      if (!loaded) {
+        return;
+      }
+
+      const newOrders = orders.filter((order) => !knownOrderIds.has(order.id)).reverse();
+      knownOrderIds = new Set(orders.map((order) => order.id));
+      newOrders.forEach(announceNewOrder);
+    }
+  } catch (error) {
+    if (!orderPollingError) {
+      showNotice(dashboardNotice, `Yangi buyurtmalarni tekshirib bo‘lmadi: ${error.message}`, true);
+    }
+    orderPollingError = true;
+  } finally {
+    orderPollInProgress = false;
+  }
+}
+
+function stopOrderPolling() {
+  if (orderPollInterval !== null) {
+    window.clearInterval(orderPollInterval);
+    orderPollInterval = null;
+  }
+  orderFeedInitialized = false;
+  knownOrderIds.clear();
+}
+
+function startOrderPolling() {
+  if (orderPollInterval !== null) {
+    window.clearInterval(orderPollInterval);
+  }
+  orderPollInterval = window.setInterval(checkForNewOrders, 1000);
 }
 
 function createManagedMenuItemCard(item) {
@@ -582,7 +681,12 @@ async function showDashboard(user) {
   loginPanel.hidden = true;
   dashboard.hidden = false;
   loginNotice.textContent = "";
-  await Promise.all([loadOrders(), loadManagedMenuItems()]);
+  const [ordersLoaded] = await Promise.all([loadOrders(), loadManagedMenuItems()]);
+  if (ordersLoaded) {
+    knownOrderIds = new Set(orders.map((order) => order.id));
+    orderFeedInitialized = true;
+  }
+  startOrderPolling();
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -703,9 +807,48 @@ recoveryForm.addEventListener("submit", async (event) => {
   }
 });
 
-refreshButton.addEventListener("click", loadOrders);
+refreshButton.addEventListener("click", async () => {
+  if (await loadOrders()) {
+    knownOrderIds = new Set(orders.map((order) => order.id));
+    orderFeedInitialized = true;
+  }
+});
 searchInput.addEventListener("input", renderOrders);
 statusFilter.addEventListener("change", renderOrders);
+
+notificationButton.hidden =
+  !("Notification" in window) || Notification.permission === "granted";
+notificationButton.addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    showNotice(dashboardNotice, "Bu brauzer bildirishnomalarni qo‘llab-quvvatlamaydi.", true);
+    notificationButton.hidden = true;
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      notificationButton.hidden = true;
+      showNotice(dashboardNotice, "Yangi buyurtmalar uchun bildirishnomalar yoqildi.", false);
+    } else if (permission === "denied") {
+      notificationButton.disabled = true;
+      notificationButton.textContent = "Bildirishnoma bloklangan";
+      showNotice(
+        dashboardNotice,
+        "Brauzer sozlamalaridan bildirishnomalarga ruxsat bering. Buyurtmalar panelda yangilanaveradi.",
+        true,
+      );
+    }
+  } catch (error) {
+    showNotice(dashboardNotice, `Bildirishnomani yoqib bo‘lmadi: ${error.message}`, true);
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    checkForNewOrders();
+  }
+});
 
 ordersList.addEventListener("change", async (event) => {
   const select = event.target.closest("select[data-order-id]");
@@ -750,6 +893,7 @@ signoutButton.addEventListener("click", async () => {
       throw error;
     }
 
+    stopOrderPolling();
     orders = [];
     ordersList.replaceChildren();
     dashboard.hidden = true;
