@@ -214,6 +214,8 @@ function renderOrders() {
     emptyState.textContent =
       orders.length === 0
         ? "Hozircha buyurtmalar yo‘q."
+        : selectedStatus === "active" && orders.every((order) => order.status === "cancelled")
+          ? "Faol buyurtmalar yo‘q. Bekor qilinganlarni tegishli filtrdan ko‘ring."
         : "Tanlangan qidiruvga mos buyurtma topilmadi.";
     ordersList.replaceChildren(emptyState);
     return;
