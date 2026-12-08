@@ -171,7 +171,13 @@ function createOrderCard(order, index) {
   }
 
   statusLabel.append(select);
-  bottom.append(statusLabel);
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete-order-button";
+  deleteButton.type = "button";
+  deleteButton.textContent = "O‘chirish";
+  deleteButton.setAttribute("aria-label", `${order.customer_name} buyurtmasini o‘chirish`);
+  deleteButton.dataset.deleteOrderId = order.id;
+  bottom.append(statusLabel, deleteButton);
   card.append(top, meta, address);
   if (hasLocation) {
     card.append(navigation);
@@ -881,6 +887,49 @@ ordersList.addEventListener("change", async (event) => {
     select.value = previousStatus;
     select.disabled = false;
     showNotice(dashboardNotice, `Holatni yangilab bo‘lmadi: ${error.message}`, true);
+  }
+});
+
+ordersList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-delete-order-id]");
+  if (!button) {
+    return;
+  }
+
+  const order = orders.find((item) => item.id === button.dataset.deleteOrderId);
+  if (!order) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `${order.customer_name} buyurtmasi butunlay o‘chirilsinmi? Bu amalni qaytarib bo‘lmaydi.`,
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    const { data, error } = await supabaseClient
+      .from("orders")
+      .delete()
+      .eq("id", order.id)
+      .select("id");
+
+    if (error) {
+      throw error;
+    }
+    if (!Array.isArray(data) || !data.some((item) => item.id === order.id)) {
+      throw new Error("Buyurtma o‘chirilmadi. Supabase sozlamalarini tekshiring.");
+    }
+
+    orders = orders.filter((item) => item.id !== order.id);
+    knownOrderIds.delete(order.id);
+    renderOrders();
+    showNotice(dashboardNotice, "Buyurtma o‘chirildi.", false);
+  } catch (error) {
+    button.disabled = false;
+    showNotice(dashboardNotice, `Buyurtmani o‘chirib bo‘lmadi: ${error.message}`, true);
   }
 });
 

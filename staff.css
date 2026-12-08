@@ -677,6 +677,22 @@ button:disabled {
   font: inherit;
 }
 
+.delete-order-button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #edc9c4;
+  border-radius: 7px;
+  color: #a53d2d;
+  background: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.delete-order-button:hover {
+  background: #fff6f5;
+}
+
 .empty-state {
   padding: 48px 20px;
   border: 1px dashed #d9e0d7;

@@ -216,6 +216,7 @@ grant insert (
   on public.orders to anon, authenticated;
 grant select on public.orders to authenticated;
 grant update (status) on public.orders to authenticated;
+grant delete on public.orders to authenticated;
 
 create or replace function public.set_order_item_snapshot()
 returns trigger
@@ -285,3 +286,10 @@ create policy "Avesh staff can update order status"
     (select public.is_avesh_staff())
     and status in ('new', 'accepted', 'preparing', 'delivered', 'cancelled')
   );
+
+drop policy if exists "Avesh staff can delete orders" on public.orders;
+create policy "Avesh staff can delete orders"
+  on public.orders
+  for delete
+  to authenticated
+  using ((select public.is_avesh_staff()));

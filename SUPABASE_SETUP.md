@@ -13,7 +13,7 @@ Sayt menyu va buyurtmalarni Supabase’da saqlaydi. Menyuni ko‘rish va buyurtm
 
 - Mijozlar menyuni ko‘rishi va buyurtma yuborishi mumkin; buyurtmalarni o‘qish va holatini o‘zgartirish xodimlar bilan cheklangan.
 - Buyurtmada naqd pul yoki onlayn karta (sinov) tanlanadi. Sinov varianti haqiqiy karta to‘lovi emas: karta ma’lumoti so‘ralmaydi, pul yechilmaydi va xodimlar panelida sinov sifatida belgilanadi. Real onlayn to‘lov alohida provayder integratsiyasi talab qiladi.
-- Xodimlar panelidan taom va rasm qo‘shish, narxni o‘zgartirish va taomni butunlay o‘chirish mumkin. Taomga bog‘liq buyurtmalar tarixi ham o‘chadi; bu amalni qaytarib bo‘lmaydi.
+- Xodimlar panelidan taom va rasm qo‘shish, narxni o‘zgartirish, taomni yoki alohida buyurtmani o‘chirish mumkin. O‘chirish tasdiq so‘raydi va qaytarib bo‘lmaydi; taom o‘chirilsa unga bog‘liq buyurtmalar ham o‘chadi.
 - Menyu rasmlari ommaviy ko‘rinadi, yuklash esa faqat xodimlarga ruxsat etiladi. Rasm 5 MB dan oshmasin; JPEG, PNG yoki WebP bo‘lsin.
 - Buyurtma formasi mijozning ismi, telefon raqami va manzilini saqlaydi. Mijoz tugmani bosib brauzer ruxsatini bersa, bir martalik GPS nuqtasi buyurtmaga qo‘shiladi va xodim panelida Google Maps yo‘nalishi ko‘rinadi; doimiy kuzatuv yo‘q. Joylashuvni yuborish ixtiyoriy.
 
@@ -77,7 +77,7 @@ So‘rov muvaffaqiyatli bajarilgach, xodimlar panelini yangilang va qayta urinib
    values ('XODIM-UUID');
    ```
 
-3. Saytda `staff.html` sahifasini oching. Xodimlar paneli ochiq va ko‘rinib turganida yangi buyurtmalar har soniyada tekshiriladi; buyurtma kelganda ro‘yxat yangilanadi. Brauzer bildirishnomasini olish uchun panelda **Bildirishnomani yoqish** tugmasini bosing. Ruxsat berilmasa ham yangi buyurtma panel ichida ko‘rinadi. Ruxsatlar Supabase Row Level Security qoidalari bilan tekshiriladi.
+3. Saytda `staff.html` sahifasini oching. Xodimlar paneli ochiq va ko‘rinib turganida yangi buyurtmalar har soniyada tekshiriladi; buyurtma kelganda ro‘yxat yangilanadi. Brauzer bildirishnomasini olish uchun panelda **Bildirishnomani yoqish** tugmasini bosing. Ruxsat berilmasa ham yangi buyurtma panel ichida ko‘rinadi. Alohida buyurtmani o‘chirish ruxsatini yoqish uchun yangi `supabase-setup.sql` faylini SQL Editor’da qayta ishga tushiring. Ruxsatlar Supabase Row Level Security qoidalari bilan tekshiriladi.
 
 ## Xodim parolini tiklash
 
