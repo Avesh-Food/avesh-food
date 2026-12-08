@@ -8,10 +8,10 @@
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
-  --orange: #ed6b37;
-  --orange-dark: #d95625;
+  --orange: #b84620;
+  --orange-dark: #9e3515;
   --ink: #24231f;
-  --muted: #77736c;
+  --muted: #69655f;
   --cream: #fffaf4;
   --green: #355d43;
 }
@@ -119,8 +119,7 @@ button {
   color: var(--orange);
 }
 
-.menu-toggle,
-.sr-only {
+.menu-toggle {
   display: none;
 }
 
@@ -780,7 +779,7 @@ h2 span {
 }
 
 .icon-orange {
-  color: #de6433;
+  color: var(--orange-dark);
   background: #fff0e7;
 }
 
@@ -868,7 +867,7 @@ h2 span {
 }
 
 .contact-card .section-kicker {
-  color: #f2b27f;
+  color: #fff;
 }
 
 .contact-card h2 {
@@ -879,7 +878,7 @@ h2 span {
 }
 
 .contact-card h2 span {
-  color: #f6bd91;
+  color: #fff;
 }
 
 .contact-card p {
