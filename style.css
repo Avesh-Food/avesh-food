@@ -1110,11 +1110,15 @@ h2 span {
     padding: 0;
   }
 
+  .hero h1 {
+    max-width: 100%;
+    font-size: clamp(36px, 10vw, 56px);
+    letter-spacing: -2.6px;
+    overflow-wrap: anywhere;
+  }
+
   h1 {
-    max-width: 440px;
     margin-top: 20px;
-    font-size: clamp(46px, 13vw, 63px);
-    letter-spacing: -3.4px;
   }
 
   .hero-description {
