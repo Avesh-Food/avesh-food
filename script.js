@@ -9,6 +9,20 @@ if (menuToggle && navLinks) {
   });
 
   navLinks.addEventListener("click", (event) => {
+    const categoryLink = event.target.closest("a[data-menu-category-link]");
+    if (categoryLink) {
+      event.preventDefault();
+      const panel = document.getElementById(categoryLink.dataset.menuCategoryLink);
+      const toggle = panel?.previousElementSibling;
+
+      if (panel && toggle) {
+        if (toggle.getAttribute("aria-expanded") !== "true") {
+          toggle.click();
+        }
+        panel.closest(".menu-category").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     if (event.target.closest("a, button")) {
       menuToggle.setAttribute("aria-expanded", "false");
       navLinks.classList.remove("is-open");
@@ -218,6 +232,19 @@ function initializeMenuPage() {
     });
 
     menuGrid.replaceChildren(...sections);
+
+    const locationLink = navLinks.querySelector("[data-location-link]");
+    const categoryLinks = [...categories.values()].map(({ name }, index) => {
+      const link = document.createElement("a");
+      link.href = `#menu-category-items-${index}`;
+      link.dataset.menuCategoryLink = `menu-category-items-${index}`;
+      link.textContent = name;
+      return link;
+    });
+
+    if (categoryLinks.length > 0) {
+      navLinks.replaceChildren(...categoryLinks, ...(locationLink ? [locationLink] : []));
+    }
   }
 
   function createMenuText(tagName, className, value) {
