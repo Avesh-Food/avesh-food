@@ -29,6 +29,8 @@ const recoverySubmit = document.querySelector("#recovery-submit");
 const recoveryNotice = document.querySelector("#recovery-notice");
 const config = window.AVESH_SUPABASE_CONFIG;
 const photoBucket = "menu-photos";
+const restaurantLocation = { latitude: 41.3651378, longitude: 60.6049612 };
+const deliveryRatePerKm = 5000;
 
 const hasSupabaseConfig =
   typeof config?.url === "string" &&
@@ -74,6 +76,38 @@ function formatDate(value) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function getDeliveryDetails(order) {
+  const latitude = Number(order.customer_latitude);
+  const longitude = Number(order.customer_longitude);
+  const hasLocation =
+    order.customer_latitude !== null &&
+    order.customer_latitude !== undefined &&
+    order.customer_longitude !== null &&
+    order.customer_longitude !== undefined &&
+    Number.isFinite(latitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    Number.isFinite(longitude) &&
+    longitude >= -180 &&
+    longitude <= 180;
+
+  if (!hasLocation) {
+    return { distance: 0, fee: 0 };
+  }
+
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const latitudeDelta = toRadians(latitude - restaurantLocation.latitude);
+  const longitudeDelta = toRadians(longitude - restaurantLocation.longitude);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(toRadians(restaurantLocation.latitude)) *
+      Math.cos(toRadians(latitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  const distance = 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, haversine)));
+
+  return { distance, fee: Math.round(distance * deliveryRatePerKm) };
 }
 
 function createTextElement(tagName, className, value) {
@@ -243,7 +277,7 @@ async function loadOrders({ silent = false } = {}) {
   }
 
   try {
-    const { data, error } = await supabaseClient
+    let { data, error } = await supabaseClient
       .from("orders")
       .select(
         "id, customer_name, customer_phone, delivery_address, customer_latitude, customer_longitude, item_name, delivery_distance_km, delivery_fee, total_price, quantity, payment_method, payment_status, status, created_at",
@@ -253,9 +287,38 @@ async function loadOrders({ silent = false } = {}) {
 
     if (error) {
       if (error.code === "42703" || error.code === "PGRST204") {
-        throw new Error(
-          "Yetkazib berish narxi va buyurtma maydonlari uchun Supabase SQL Editor’da yangilangan supabase-setup.sql faylini ishga tushiring.",
-        );
+        const legacyResult = await supabaseClient
+          .from("orders")
+          .select(
+            "id, customer_name, customer_phone, delivery_address, customer_latitude, customer_longitude, item_name, total_price, quantity, payment_method, payment_status, status, created_at",
+          )
+          .order("created_at", { ascending: false })
+          .limit(100);
+
+        if (legacyResult.error) {
+          throw legacyResult.error;
+        }
+
+        data = legacyResult.data.map((order) => {
+          const delivery = getDeliveryDetails(order);
+          return {
+            ...order,
+            delivery_distance_km: delivery.distance,
+            delivery_fee: delivery.fee,
+            total_price: Number(order.total_price) + delivery.fee,
+          };
+        });
+
+        orders = data;
+        renderOrders();
+        if (!silent) {
+          showNotice(
+            dashboardNotice,
+            `${orders.length} ta buyurtma ko‘rsatilyapti. Yetkazish haqini bazada saqlash uchun supabase-setup.sql faylini ishga tushiring.`,
+            false,
+          );
+        }
+        return true;
       }
       if (error.code === "42501") {
         throw new Error(
