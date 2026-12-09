@@ -151,6 +151,8 @@ create table if not exists public.orders (
   menu_item_id uuid not null,
   item_name text not null default '',
   unit_price numeric(12, 2) not null default 0,
+  delivery_distance_km numeric(8, 3) not null default 0,
+  delivery_fee numeric(12, 2) not null default 0,
   total_price numeric(14, 2) not null default 0,
   quantity integer not null check (quantity between 1 and 20),
   payment_method text not null default 'cash'
@@ -176,7 +178,9 @@ alter table public.orders
   add column if not exists payment_method text not null default 'cash'
     check (payment_method in ('cash', 'card_test')),
   add column if not exists payment_status text not null default 'cash_due'
-    check (payment_status in ('cash_due', 'test_only'));
+    check (payment_status in ('cash_due', 'test_only')),
+  add column if not exists delivery_distance_km numeric(8, 3) not null default 0,
+  add column if not exists delivery_fee numeric(12, 2) not null default 0;
 
 do $$
 declare
@@ -226,6 +230,8 @@ as $$
 declare
   selected_name text;
   selected_price numeric(12, 2);
+  distance_km double precision;
+  haversine double precision;
 begin
   select name, price
     into selected_name, selected_price
@@ -239,7 +245,20 @@ begin
 
   new.item_name := selected_name;
   new.unit_price := selected_price;
-  new.total_price := selected_price * new.quantity;
+  distance_km := 0;
+  if new.customer_latitude is not null and new.customer_longitude is not null then
+    haversine :=
+      sin(radians(new.customer_latitude - 41.3651378) / 2) ^ 2
+      + cos(radians(41.3651378))
+      * cos(radians(new.customer_latitude))
+      * sin(radians(new.customer_longitude - 60.6049612) / 2) ^ 2;
+    distance_km := 6371 * 2 * asin(
+      sqrt(least(1::double precision, greatest(0::double precision, haversine)))
+    );
+  end if;
+  new.delivery_distance_km := round(distance_km::numeric, 3);
+  new.delivery_fee := round(distance_km::numeric * 5000, 0);
+  new.total_price := selected_price * new.quantity + new.delivery_fee;
   if new.payment_method not in ('cash', 'card_test') then
     raise exception 'Invalid payment method';
   end if;

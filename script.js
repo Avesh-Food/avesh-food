@@ -28,6 +28,9 @@ function initializeMenuPage() {
   const orderItemSelect = document.querySelector("#order-item-select");
   const orderFormStatus = document.querySelector("#order-form-status");
   const orderSubmit = document.querySelector("#order-submit");
+  const foodTotal = document.querySelector("#food-total");
+  const deliveryTotal = document.querySelector("#delivery-total");
+  const deliveryNote = document.querySelector("#delivery-note");
   const orderTotal = document.querySelector("#order-total");
   const locationButton = document.querySelector("#location-button");
   const locationStatus = document.querySelector("#location-status");
@@ -45,6 +48,8 @@ function initializeMenuPage() {
       ? window.supabase.createClient(config.url, config.anonKey)
       : null;
   const photoBucket = "menu-photos";
+  const restaurantLocation = { latitude: 41.3651378, longitude: 60.6049612 };
+  const deliveryRatePerKm = 5000;
   let menuItems = [];
 
   function getBackendError() {
@@ -70,13 +75,53 @@ function initializeMenuPage() {
     menuStatus.hidden = message.length === 0;
   }
 
+  function getDistanceInKm(latitude, longitude) {
+    const toRadians = (degrees) => (degrees * Math.PI) / 180;
+    const latitudeDelta = toRadians(latitude - restaurantLocation.latitude);
+    const longitudeDelta = toRadians(longitude - restaurantLocation.longitude);
+    const haversine =
+      Math.sin(latitudeDelta / 2) ** 2 +
+      Math.cos(toRadians(restaurantLocation.latitude)) *
+        Math.cos(toRadians(latitude)) *
+        Math.sin(longitudeDelta / 2) ** 2;
+
+    return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, haversine)));
+  }
+
   function updateOrderTotal() {
     const item = menuItems.find((menuItem) => menuItem.id === orderItemSelect.value);
     const quantity = Number(orderQuantity.value);
-    orderTotal.textContent =
-      item && Number.isInteger(quantity) && quantity > 0
-        ? formatPrice(Number(item.price) * quantity)
-        : "—";
+    const hasValidItems = item && Number.isInteger(quantity) && quantity > 0;
+    const foodAmount = hasValidItems ? Number(item.price) * quantity : null;
+    const latitude = Number(customerLatitude.value);
+    const longitude = Number(customerLongitude.value);
+    const hasLocation =
+      customerLatitude.value !== "" &&
+      customerLongitude.value !== "" &&
+      Number.isFinite(latitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      Number.isFinite(longitude) &&
+      longitude >= -180 &&
+      longitude <= 180;
+
+    foodTotal.textContent = foodAmount === null ? "—" : formatPrice(foodAmount);
+    if (hasLocation) {
+      const distance = getDistanceInKm(latitude, longitude);
+      const deliveryFee = Math.round(distance * deliveryRatePerKm);
+      deliveryTotal.textContent =
+        `${distance.toFixed(2)} km × ${formatPrice(deliveryRatePerKm)} = ${formatPrice(deliveryFee)}`;
+      deliveryNote.textContent =
+        "Masofa restoran va GPS nuqtasi orasidagi to‘g‘ri chiziq bo‘yicha taxminan hisoblandi.";
+      orderTotal.textContent =
+        foodAmount === null ? "—" : formatPrice(foodAmount + deliveryFee);
+      return;
+    }
+
+    deliveryTotal.textContent = "Joylashuv belgilanmagan";
+    deliveryNote.textContent =
+      "GPS joylashuvi ixtiyoriy. Belgilanmasa, yetkazib berish haqi manzil bo‘yicha kelishiladi.";
+    orderTotal.textContent = foodAmount === null ? "—" : `${formatPrice(foodAmount)} + yetkazish`;
   }
 
   function populateOrderItems() {
@@ -188,6 +233,7 @@ function initializeMenuPage() {
 
     customerLatitude.value = "";
     customerLongitude.value = "";
+    updateOrderTotal();
     locationButton.disabled = true;
     locationStatus.classList.remove("is-error");
     locationStatus.textContent = "Joylashuv aniqlanmoqda…";
@@ -198,7 +244,8 @@ function initializeMenuPage() {
         customerLongitude.value = String(coords.longitude);
         locationButton.disabled = false;
         locationButton.textContent = "Joylashuvni yangilash";
-        locationStatus.textContent = "Joylashuv buyurtmaga biriktiriladi.";
+        updateOrderTotal();
+        locationStatus.textContent = "Joylashuv buyurtmaga biriktirildi.";
       },
       (error) => {
         locationButton.disabled = false;

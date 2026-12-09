@@ -111,6 +111,18 @@ function createOrderCard(order, index) {
     "Taom: ",
     createTextElement("strong", "", `${order.item_name} × ${order.quantity}`),
   );
+  const delivery = document.createElement("span");
+  const distance = Number(order.delivery_distance_km);
+  delivery.append(
+    "Yetkazish: ",
+    createTextElement(
+      "strong",
+      "",
+      distance > 0
+        ? `${distance.toFixed(2)} km — ${formatPrice(order.delivery_fee)}`
+        : "GPS belgilanmagan — manzil bo‘yicha",
+    ),
+  );
   const payment = document.createElement("span");
   payment.append(
     "To‘lov: ",
@@ -122,7 +134,7 @@ function createOrderCard(order, index) {
         : "Naqd pul (yetkazilganda)",
     ),
   );
-  meta.append(phone, item, payment);
+  meta.append(phone, item, delivery, payment);
 
   const address = document.createElement("p");
   address.className = "order-address";
@@ -234,7 +246,7 @@ async function loadOrders({ silent = false } = {}) {
     const { data, error } = await supabaseClient
       .from("orders")
       .select(
-        "id, customer_name, customer_phone, delivery_address, customer_latitude, customer_longitude, item_name, total_price, quantity, payment_method, payment_status, status, created_at",
+        "id, customer_name, customer_phone, delivery_address, customer_latitude, customer_longitude, item_name, delivery_distance_km, delivery_fee, total_price, quantity, payment_method, payment_status, status, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(100);
@@ -242,7 +254,7 @@ async function loadOrders({ silent = false } = {}) {
     if (error) {
       if (error.code === "42703" || error.code === "PGRST204") {
         throw new Error(
-          "Buyurtma/to‘lov maydonlari uchun Supabase SQL Editor’da yangilangan supabase-setup.sql faylini ishga tushiring.",
+          "Yetkazib berish narxi va buyurtma maydonlari uchun Supabase SQL Editor’da yangilangan supabase-setup.sql faylini ishga tushiring.",
         );
       }
       if (error.code === "42501") {

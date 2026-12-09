@@ -611,9 +611,45 @@ h2 span {
   font-size: 12px;
 }
 
+.order-totals {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #f0ece6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.order-totals > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.order-totals > .order-total {
+  padding-top: 8px;
+  border-top: 1px solid #f0ece6;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.order-totals strong {
+  color: var(--ink);
+  text-align: right;
+}
+
 .order-total strong {
   color: var(--orange-dark);
   font-size: 14px;
+}
+
+.order-totals > .delivery-note {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .menu-section {

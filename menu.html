@@ -25,10 +25,10 @@
         rel="stylesheet"
       />
     </noscript>
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=5" />
     <script defer src="supabase-config.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=3" defer></script>
+    <script src="script.js?v=4" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -112,7 +112,17 @@
                 <span><strong>Onlayn karta (sinov)</strong><small>Hozircha faqat sinov; pul yechilmaydi</small></span>
               </label>
             </fieldset>
-            <p class="order-total form-wide">Jami: <strong id="order-total">—</strong></p>
+            <div class="order-totals form-wide" aria-live="polite">
+              <p>Taomlar jami: <strong id="food-total">—</strong></p>
+              <p>
+                Yetkazib berish:
+                <strong id="delivery-total">Joylashuv belgilang</strong>
+              </p>
+              <p class="order-total">Jami: <strong id="order-total">—</strong></p>
+              <p class="delivery-note" id="delivery-note">
+                GPS joylashuvi ixtiyoriy. Belgilanmasa, yetkazib berish haqi manzil bo‘yicha kelishiladi.
+              </p>
+            </div>
             <p class="form-status form-wide" id="order-form-status" role="status" aria-live="polite"></p>
             <button class="button button-primary form-wide" id="order-submit" type="submit" disabled>
               Buyurtmani yuborish <span class="button-arrow" aria-hidden="true">→</span>
