@@ -23,10 +23,10 @@
         rel="stylesheet"
       />
     </noscript>
-    <link rel="stylesheet" href="staff.css?v=5" />
+    <link rel="stylesheet" href="staff.css?v=6" />
     <script defer src="supabase-config.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="staff.js?v=15"></script>
+    <script defer src="staff.js?v=16"></script>
   </head>
   <body>
     <header class="staff-header">
@@ -111,7 +111,7 @@
             <div>
               <span class="eyebrow">Mijozlar menyusi</span>
               <h2 id="menu-manager-heading">Yangi taomlar qo‘shish</h2>
-              <p class="panel-intro">Rasm yuklang — taomlar mijozlar menyusida ko‘rinadi.</p>
+              <p class="panel-intro">Taom turkumini kiriting va rasm yuklang — mijozlar menyusida guruhlanib ko‘rinadi.</p>
             </div>
           </div>
           <form id="menu-items-form">
@@ -120,6 +120,8 @@
                 <legend>Taom qo‘shish</legend>
                 <label for="dish-name">Nomi</label>
                 <input id="dish-name" name="dish-name" type="text" minlength="2" maxlength="100" required />
+                <label for="dish-category">Turkumi (masalan, Hot-dog, Burger)</label>
+                <input id="dish-category" name="dish-category" type="text" list="menu-categories" minlength="1" maxlength="50" required />
                 <label for="dish-price">Narxi (so‘m)</label>
                 <input id="dish-price" name="dish-price" type="number" min="0.01" max="9999999999.99" step="0.01" required />
                 <label for="dish-description">Qisqa tavsif (ixtiyoriy)</label>
@@ -128,6 +130,13 @@
                 <input id="dish-photo" name="dish-photo" type="file" accept="image/jpeg,image/png,image/webp" required />
               </fieldset>
             </div>
+            <datalist id="menu-categories">
+              <option value="Hot-dog"></option>
+              <option value="Burger"></option>
+              <option value="Cheeseburger"></option>
+              <option value="Ichimliklar"></option>
+              <option value="Boshqa taomlar"></option>
+            </datalist>
             <p class="notice menu-form-notice" id="menu-form-notice" role="status" aria-live="polite"></p>
             <button class="primary-button" id="menu-submit" type="submit">Taom qo‘shish</button>
           </form>

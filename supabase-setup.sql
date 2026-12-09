@@ -35,6 +35,8 @@ grant execute on function public.is_avesh_staff() to authenticated;
 create table if not exists public.menu_items (
   id uuid primary key default gen_random_uuid(),
   name text not null check (length(btrim(name)) between 1 and 100),
+  category text not null default 'Boshqa taomlar'
+    check (length(btrim(category)) between 1 and 50),
   description text not null default '' check (length(description) <= 500),
   price numeric(12, 2) not null check (price >= 0),
   image_path text not null check (length(image_path) between 1 and 255),
@@ -43,12 +45,16 @@ create table if not exists public.menu_items (
   created_at timestamptz not null default now()
 );
 
+alter table public.menu_items
+  add column if not exists category text not null default 'Boshqa taomlar'
+    check (length(btrim(category)) between 1 and 50);
+
 alter table public.menu_items enable row level security;
 
 revoke all on public.menu_items from anon, authenticated;
 grant select on public.menu_items to anon, authenticated;
 grant insert, delete on public.menu_items to authenticated;
-grant update (price, is_available) on public.menu_items to authenticated;
+grant update (price, is_available, category) on public.menu_items to authenticated;
 
 drop policy if exists "Anyone can view available menu items" on public.menu_items;
 create policy "Anyone can view available menu items"

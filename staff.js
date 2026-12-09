@@ -450,6 +450,7 @@ function createManagedMenuItemCard(item) {
   info.append(
     createTextElement("h4", "", item.name),
     createTextElement("p", "", formatPrice(item.price)),
+    createTextElement("p", "managed-menu-category-label", item.category || "Boshqa taomlar"),
   );
 
   const controls = document.createElement("div");
@@ -464,12 +465,23 @@ function createManagedMenuItemCard(item) {
   priceInput.dataset.menuPrice = item.id;
   priceInput.setAttribute("aria-label", `${item.name} yangi narxi`);
 
+  const categoryInput = document.createElement("input");
+  categoryInput.className = "managed-menu-category";
+  categoryInput.type = "text";
+  categoryInput.setAttribute("list", "menu-categories");
+  categoryInput.minLength = 1;
+  categoryInput.maxLength = 50;
+  categoryInput.required = true;
+  categoryInput.value = item.category || "Boshqa taomlar";
+  categoryInput.dataset.menuCategory = item.id;
+  categoryInput.setAttribute("aria-label", `${item.name} turkumi`);
+
   const saveButton = document.createElement("button");
   saveButton.className = "secondary-button";
   saveButton.type = "button";
   saveButton.dataset.menuAction = "save-price";
   saveButton.dataset.menuItemId = item.id;
-  saveButton.textContent = "Narxni saqlash";
+  saveButton.textContent = "Saqlash";
 
   const removeButton = document.createElement("button");
   removeButton.className = "danger-button";
@@ -478,7 +490,7 @@ function createManagedMenuItemCard(item) {
   removeButton.dataset.menuItemId = item.id;
   removeButton.textContent = "Butunlay o‘chirish";
 
-  controls.append(priceInput, saveButton, removeButton);
+  controls.append(categoryInput, priceInput, saveButton, removeButton);
   card.append(image, info, controls);
   return card;
 }
@@ -500,19 +512,44 @@ async function loadManagedMenuItems() {
   showNotice(menuListNotice, "Menyu yuklanmoqda…", false);
 
   try {
-    const { data, error } = await supabaseClient
+    let { data, error } = await supabaseClient
       .from("menu_items")
-      .select("id, name, price, image_path")
+      .select("id, name, category, price, image_path")
       .eq("is_available", true)
       .order("created_at", { ascending: false });
 
+    let categorySchemaMissing = false;
     if (error) {
-      throw error;
+      if (error.code !== "42703" && error.code !== "PGRST204") {
+        throw error;
+      }
+
+      const legacyResult = await supabaseClient
+        .from("menu_items")
+        .select("id, name, price, image_path")
+        .eq("is_available", true)
+        .order("created_at", { ascending: false });
+
+      if (legacyResult.error) {
+        throw legacyResult.error;
+      }
+
+      data = legacyResult.data.map((item) => ({
+        ...item,
+        category: "Boshqa taomlar",
+      }));
+      categorySchemaMissing = true;
     }
 
     menuItems = data;
     renderManagedMenuItems();
-    showNotice(menuListNotice, "", false);
+    showNotice(
+      menuListNotice,
+      categorySchemaMissing
+        ? "Turkumlarni saqlash uchun Supabase SQL Editor’da supabase-setup.sql faylini ishga tushiring."
+        : "",
+      false,
+    );
   } catch (error) {
     showNotice(menuListNotice, `Menyudagi taomlarni yuklab bo‘lmadi: ${error.message}`, true);
   } finally {
@@ -531,7 +568,8 @@ managedMenuList.addEventListener("click", async (event) => {
   const item = menuItems.find((menuItem) => menuItem.id === actionButton.dataset.menuItemId);
   const card = actionButton.closest(".managed-menu-item");
   const priceInput = card?.querySelector("[data-menu-price]");
-  if (!item || !card || !priceInput) {
+  const categoryInput = card?.querySelector("[data-menu-category]");
+  if (!item || !card || !priceInput || !categoryInput) {
     return;
   }
 
@@ -600,26 +638,42 @@ managedMenuList.addEventListener("click", async (event) => {
   }
 
   const price = Number(priceInput.value);
+  const category = categoryInput.value.trim();
   if (!Number.isFinite(price) || price <= 0) {
     showNotice(menuListNotice, "Narxni tekshiring.", true);
     priceInput.focus();
+    return;
+  }
+  if (category.length === 0 || category.length > 50) {
+    showNotice(menuListNotice, "Turkum nomi 1–50 ta belgi bo‘lishi kerak.", true);
+    categoryInput.focus();
     return;
   }
 
   card.querySelectorAll("button, input").forEach((control) => {
     control.disabled = true;
   });
-  showNotice(menuListNotice, "Narx saqlanmoqda…", false);
+  showNotice(menuListNotice, "Taom ma’lumotlari saqlanmoqda…", false);
 
   try {
     const { data, error } = await supabaseClient
       .from("menu_items")
-      .update({ price })
+      .update({ price, category })
       .eq("id", item.id)
-      .select("id, price")
+      .select("id, price, category")
       .maybeSingle();
 
     if (error) {
+      if (error.code === "42703" || error.code === "PGRST204") {
+        throw new Error(
+          "Turkumlarni admin panelida saqlash uchun Supabase SQL Editor’da yangilangan supabase-setup.sql faylini ishga tushiring.",
+        );
+      }
+      if (error.code === "42501") {
+        throw new Error(
+          `Turkum va narxni o‘zgartirishga ruxsat yo‘q: ${error.message} Yangilangan supabase-setup.sql faylini ishga tushiring.`,
+        );
+      }
       throw error;
     }
 
@@ -628,8 +682,9 @@ managedMenuList.addEventListener("click", async (event) => {
     }
 
     item.price = data.price;
+    item.category = data.category;
     renderManagedMenuItems();
-    showNotice(menuListNotice, `${item.name} narxi yangilandi.`, false);
+    showNotice(menuListNotice, `${item.name} ma’lumotlari yangilandi.`, false);
   } catch (error) {
     card.querySelectorAll("button, input").forEach((control) => {
       control.disabled = false;
@@ -640,6 +695,7 @@ managedMenuList.addEventListener("click", async (event) => {
 
 function getDishFromForm(formData) {
   const name = String(formData.get("dish-name")).trim();
+  const category = String(formData.get("dish-category")).trim();
   const description = String(formData.get("dish-description")).trim();
   const price = Number(formData.get("dish-price"));
   const photo = formData.get("dish-photo");
@@ -647,6 +703,10 @@ function getDishFromForm(formData) {
 
   if (name.length < 2 || name.length > 100) {
     throw new Error("Taom nomi 2–100 ta belgi bo‘lishi kerak.");
+  }
+
+  if (category.length === 0 || category.length > 50) {
+    throw new Error("Turkum nomi 1–50 ta belgi bo‘lishi kerak.");
   }
 
   if (!Number.isFinite(price) || price <= 0) {
@@ -665,7 +725,7 @@ function getDishFromForm(formData) {
     throw new Error(`${name}: tavsif 500 ta belgidan oshmasin.`);
   }
 
-  return { name, description, price, photo };
+  return { name, category, description, price, photo };
 }
 
 menuItemsForm.addEventListener("submit", async (event) => {
@@ -709,6 +769,7 @@ menuItemsForm.addEventListener("submit", async (event) => {
     const { error } = await supabaseClient.from("menu_items").insert(
       dishes.map((dish) => ({
         name: dish.name,
+        category: dish.category,
         description: dish.description,
         price: dish.price,
         image_path: dish.imagePath,
@@ -717,6 +778,11 @@ menuItemsForm.addEventListener("submit", async (event) => {
     );
 
     if (error) {
+      if (error.code === "42703" || error.code === "PGRST204") {
+        throw new Error(
+          "Turkumlarni saqlash uchun Supabase SQL Editor’da yangilangan supabase-setup.sql faylini ishga tushiring.",
+        );
+      }
       throw new Error(`Taomlarni menyuga qo‘shib bo‘lmadi: ${error.message}`);
     }
 

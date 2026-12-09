@@ -481,7 +481,8 @@ button:disabled {
   gap: 7px;
 }
 
-.managed-menu-price {
+.managed-menu-price,
+.managed-menu-category {
   width: 112px;
   min-height: 36px;
   padding: 0 8px;
@@ -489,6 +490,10 @@ button:disabled {
   border-radius: 7px;
   font: inherit;
   font-size: 11px;
+}
+
+.managed-menu-category {
+  width: 145px;
 }
 
 .managed-menu-controls .secondary-button {

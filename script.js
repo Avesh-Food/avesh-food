@@ -175,6 +175,58 @@ function initializeMenuPage() {
     return card;
   }
 
+  function renderMenuCategories() {
+    const categories = new Map();
+    for (const item of menuItems) {
+      const category = String(item.category || "").trim() || "Boshqa taomlar";
+      const key = category.toLocaleLowerCase();
+      if (!categories.has(key)) {
+        categories.set(key, { name: category, items: [] });
+      }
+      categories.get(key).items.push(item);
+    }
+
+    const sections = [...categories.values()].map(({ name, items }, index) => {
+      const section = document.createElement("section");
+      section.className = "menu-category";
+
+      const toggle = document.createElement("button");
+      toggle.className = "menu-category-toggle";
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      const panelId = `menu-category-items-${index}`;
+      toggle.setAttribute("aria-controls", panelId);
+      toggle.append(
+        createMenuText("span", "menu-category-name", name),
+        createMenuText("span", "menu-category-count", `${items.length} ta taom`),
+        createMenuText("span", "menu-category-chevron", "⌄"),
+      );
+
+      const panel = document.createElement("div");
+      panel.className = "menu-category-items";
+      panel.id = panelId;
+      panel.hidden = true;
+      panel.append(...items.map(createMenuCard));
+      toggle.addEventListener("click", () => {
+        const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!isExpanded));
+        panel.hidden = isExpanded;
+      });
+
+      section.append(toggle, panel);
+      return section;
+    });
+
+    menuGrid.replaceChildren(...sections);
+  }
+
+  function createMenuText(tagName, className, value) {
+    const element = document.createElement(tagName);
+    element.className = className;
+    element.textContent = value;
+    return element;
+  }
+
   async function loadMenuItems() {
     if (!supabaseClient) {
       orderSubmit.disabled = true;
@@ -185,23 +237,50 @@ function initializeMenuPage() {
     showMenuStatus("Menyu yuklanmoqda…");
 
     try {
-      const { data, error } = await supabaseClient
+      let { data, error } = await supabaseClient
         .from("menu_items")
-        .select("id, name, description, price, image_path")
+        .select("id, name, category, description, price, image_path")
         .eq("is_available", true)
         .order("created_at", { ascending: false });
 
+      let categorySchemaMissing = false;
       if (error) {
-        orderSubmit.disabled = true;
-        showMenuStatus(`Menyuni yuklab bo‘lmadi: ${error.message}`);
-        return;
+        if (error.code !== "42703" && error.code !== "PGRST204") {
+          orderSubmit.disabled = true;
+          showMenuStatus(`Menyuni yuklab bo‘lmadi: ${error.message}`);
+          return;
+        }
+
+        const legacyResult = await supabaseClient
+          .from("menu_items")
+          .select("id, name, description, price, image_path")
+          .eq("is_available", true)
+          .order("created_at", { ascending: false });
+
+        if (legacyResult.error) {
+          orderSubmit.disabled = true;
+          showMenuStatus(`Menyuni yuklab bo‘lmadi: ${legacyResult.error.message}`);
+          return;
+        }
+
+        data = legacyResult.data.map((item) => ({
+          ...item,
+          category: "Boshqa taomlar",
+        }));
+        categorySchemaMissing = true;
       }
 
       menuItems = data;
-      menuGrid.replaceChildren(...menuItems.map(createMenuCard));
+      renderMenuCategories();
       populateOrderItems();
       orderSubmit.disabled = menuItems.length === 0;
-      showMenuStatus(menuItems.length === 0 ? "Hozircha menyuga taom qo‘shilmagan." : "");
+      showMenuStatus(
+        categorySchemaMissing
+          ? "Turkumlarni saqlash uchun Supabase SQL Editor’da supabase-setup.sql faylini ishga tushiring."
+          : menuItems.length === 0
+            ? "Hozircha menyuga taom qo‘shilmagan."
+            : "",
+      );
     } catch (error) {
       orderSubmit.disabled = true;
       showMenuStatus(`Menyuni yuklab bo‘lmadi: ${error.message}`);

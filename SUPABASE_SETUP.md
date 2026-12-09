@@ -5,7 +5,7 @@ Sayt menyu va buyurtmalarni Supabase’da saqlaydi. Menyuni ko‘rish va buyurtm
 ## Sayt ma’lumotlar bazasini ulash
 
 1. Supabase’da loyiha yarating.
-2. `supabase-setup.sql` faylini Supabase SQL Editor’da ishga tushiring. U menyu, rasm saqlash va buyurtmalar uchun jadvallar hamda ruxsat qoidalarini sozlaydi; mavjud buyurtmalar jadvaliga GPS va sinov to‘lov usuli ustunlarini ham qo‘shadi.
+2. `supabase-setup.sql` faylini Supabase SQL Editor’da ishga tushiring. U menyu, rasm saqlash va buyurtmalar uchun jadvallar hamda ruxsat qoidalarini sozlaydi; mavjud menyuga taom turkumi, buyurtmalarga esa GPS, yetkazish haqi va sinov to‘lov usuli ustunlarini qo‘shadi. Amaldagi loyihada yangi turkumlar uchun shu faylni qayta ishga tushiring.
 3. Supabase Dashboard → **Project Settings → API** bo‘limidan **Project URL** va **publishable/anon key** ni olib, `supabase-config.js` faylidagi `url` va `anonKey` qiymatlarini to‘ldiring. **`service_role` kalitini saytga hech qachon qo‘ymang.**
 4. Saytni `file://` orqali emas, HTTPS manzilda yoki localhost serverida oching. Ishlab turgan domenni Supabase **Authentication → URL Configuration** bo‘limiga qo‘shing.
 
@@ -14,6 +14,7 @@ Sayt menyu va buyurtmalarni Supabase’da saqlaydi. Menyuni ko‘rish va buyurtm
 - Mijozlar menyuni ko‘rishi va buyurtma yuborishi mumkin; buyurtmalarni o‘qish va holatini o‘zgartirish xodimlar bilan cheklangan.
 - Buyurtmada naqd pul yoki onlayn karta (sinov) tanlanadi. Sinov varianti haqiqiy karta to‘lovi emas: karta ma’lumoti so‘ralmaydi, pul yechilmaydi va xodimlar panelida sinov sifatida belgilanadi. Real onlayn to‘lov alohida provayder integratsiyasi talab qiladi.
 - GPS joylashuvi tanlansa, yetkazib berish masofasi restoran koordinatasidan mijoz koordinatasigacha to‘g‘ri chiziq bo‘yicha hisoblanadi: 1 km uchun 5 000 so‘m. GPS ixtiyoriy; joylashuv berilmasa yetkazish haqi manzil bo‘yicha kelishiladi. Buyurtma jadvaliga yetkazish summasi va masofasini qo‘shish uchun mavjud Supabase loyihasida `supabase-setup.sql` faylini qayta ishga tushiring.
+- Admin taom qo‘shayotganda turkum nomini yozadi (masalan, **Hot-dog** yoki **Cheeseburger**). Bir xil turkumdagi taomlar menyuda bitta ochiladigan bo‘limda ko‘rinadi; mavjud taomning turkumini admin ro‘yxatidan o‘zgartirish mumkin.
 - Xodimlar panelidan taom va rasm qo‘shish, narxni o‘zgartirish, taomni o‘chirish yoki buyurtmani alohida bekor qilib faol ro‘yxatdan yashirish mumkin. Bekor qilingan buyurtmalar bazada saqlanadi va **Bekor qilindi** / **Barcha holatlar** filtrlaridan ko‘rinadi. Taom o‘chirilsa, unga bog‘liq buyurtmalar ham butunlay o‘chadi.
 - Menyu rasmlari ommaviy ko‘rinadi, yuklash esa faqat xodimlarga ruxsat etiladi. Rasm 5 MB dan oshmasin; JPEG, PNG yoki WebP bo‘lsin.
 - Buyurtma formasi mijozning ismi, telefon raqami va manzilini saqlaydi. Mijoz tugmani bosib brauzer ruxsatini bersa, bir martalik GPS nuqtasi buyurtmaga qo‘shiladi va xodim panelida Google Maps yo‘nalishi ko‘rinadi; doimiy kuzatuv yo‘q. Joylashuvni yuborish ixtiyoriy.
@@ -23,7 +24,7 @@ Taom narxini o‘zgartirish yoki o‘chirishda ruxsat xatosi chiqsa, avval xodim
 ```sql
 alter table public.menu_items enable row level security;
 revoke update, delete on public.menu_items from authenticated;
-grant update (price, is_available) on public.menu_items to authenticated;
+grant update (price, is_available, category) on public.menu_items to authenticated;
 grant delete on public.menu_items to authenticated;
 
 drop policy if exists "Avesh staff can update menu items" on public.menu_items;
