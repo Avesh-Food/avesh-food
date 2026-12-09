@@ -670,72 +670,42 @@ h2 span {
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.menu-category {
-  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   overflow: hidden;
   border: 1px solid #f0ece6;
   border-radius: 14px;
   background: #fff;
 }
 
-.menu-category-toggle {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 14px;
-  padding: 17px 20px;
-  border: 0;
-  color: var(--ink);
-  background: #fff;
-  cursor: pointer;
-  text-align: left;
+.menu-category {
+  min-width: 0;
+  padding: 18px;
+  border-right: 1px solid #f0ece6;
+  border-bottom: 1px solid #f0ece6;
 }
 
-.menu-category-toggle:hover,
-.menu-category-toggle[aria-expanded="true"] {
-  background: #fff8f1;
-}
-
-.menu-category-toggle:focus-visible {
-  outline: 3px solid rgba(184, 70, 32, 0.3);
-  outline-offset: -3px;
+.menu-category:last-child {
+  border-right: 0;
 }
 
 .menu-category-name {
+  margin: 0;
   font-family: "Manrope", sans-serif;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .menu-category-count {
+  margin: 5px 0 0;
   color: var(--muted);
   font-size: 11px;
 }
 
-.menu-category-chevron {
-  color: var(--orange-dark);
-  font-size: 20px;
-  transition: transform 160ms ease;
-}
-
-.menu-category-toggle[aria-expanded="true"] .menu-category-chevron {
-  transform: rotate(180deg);
-}
-
 .menu-category-items {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  padding: 0 16px 16px;
-}
-
-.menu-category-items[hidden] {
-  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 16px;
 }
 
 .menu-card {
@@ -1104,10 +1074,6 @@ h2 span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .menu-category-items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .contact-card {
     padding: 35px;
   }
@@ -1300,16 +1266,14 @@ h2 span {
   .menu-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
   }
 
-  .menu-category-items {
-    grid-template-columns: 1fr;
-    padding: 0 10px 10px;
-  }
-
-  .menu-category-toggle {
-    gap: 8px;
-    padding: 14px;
+  .menu-category {
+    padding: 16px 0;
+    border-right: 0;
   }
 
   .benefit-card {

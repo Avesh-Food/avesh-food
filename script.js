@@ -9,20 +9,6 @@ if (menuToggle && navLinks) {
   });
 
   navLinks.addEventListener("click", (event) => {
-    const categoryLink = event.target.closest("a[data-menu-category-link]");
-    if (categoryLink) {
-      event.preventDefault();
-      const panel = document.getElementById(categoryLink.dataset.menuCategoryLink);
-      const toggle = panel?.previousElementSibling;
-
-      if (panel && toggle) {
-        if (toggle.getAttribute("aria-expanded") !== "true") {
-          toggle.click();
-        }
-        panel.closest(".menu-category").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-
     if (event.target.closest("a, button")) {
       menuToggle.setAttribute("aria-expanded", "false");
       navLinks.classList.remove("is-open");
@@ -203,31 +189,17 @@ function initializeMenuPage() {
     const sections = [...categories.values()].map(({ name, items }, index) => {
       const section = document.createElement("section");
       section.className = "menu-category";
+      const panelId = `menu-category-${index}`;
+      section.id = panelId;
 
-      const toggle = document.createElement("button");
-      toggle.className = "menu-category-toggle";
-      toggle.type = "button";
-      toggle.setAttribute("aria-expanded", "false");
-      const panelId = `menu-category-items-${index}`;
-      toggle.setAttribute("aria-controls", panelId);
-      toggle.append(
-        createMenuText("span", "menu-category-name", name),
-        createMenuText("span", "menu-category-count", `${items.length} ta taom`),
-        createMenuText("span", "menu-category-chevron", "⌄"),
-      );
+      const heading = createMenuText("h3", "menu-category-name", name);
+      const count = createMenuText("p", "menu-category-count", `${items.length} ta taom`);
 
       const panel = document.createElement("div");
       panel.className = "menu-category-items";
-      panel.id = panelId;
-      panel.hidden = true;
       panel.append(...items.map(createMenuCard));
-      toggle.addEventListener("click", () => {
-        const isExpanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!isExpanded));
-        panel.hidden = isExpanded;
-      });
 
-      section.append(toggle, panel);
+      section.append(heading, count, panel);
       return section;
     });
 
@@ -236,8 +208,7 @@ function initializeMenuPage() {
     const locationLink = navLinks.querySelector("[data-location-link]");
     const categoryLinks = [...categories.values()].map(({ name }, index) => {
       const link = document.createElement("a");
-      link.href = `#menu-category-items-${index}`;
-      link.dataset.menuCategoryLink = `menu-category-items-${index}`;
+      link.href = `#menu-category-${index}`;
       link.textContent = name;
       return link;
     });
