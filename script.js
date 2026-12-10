@@ -177,6 +177,10 @@ function initializeMenuPage() {
 
   function renderMenuCategories() {
     const categories = new Map();
+    for (const name of ["Osh", "Lavash", "Pitsa"]) {
+      categories.set(name.toLocaleLowerCase(), { name, items: [] });
+    }
+
     for (const item of menuItems) {
       const category = String(item.category || "").trim() || "Boshqa taomlar";
       const key = category.toLocaleLowerCase();
@@ -194,6 +198,7 @@ function initializeMenuPage() {
 
       const heading = createMenuText("h3", "menu-category-name", name);
       const count = createMenuText("p", "menu-category-count", `${items.length} ta taom`);
+      count.hidden = items.length === 0;
 
       const panel = document.createElement("div");
       panel.className = "menu-category-items";
